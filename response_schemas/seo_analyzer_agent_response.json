@@ -1,0 +1,92 @@
+{
+  "agent_name": "SEO Analyzer Agent",
+  "agent_id": "6995c236d207934008243f70",
+  "description": "Analyzes existing content or URLs for SEO performance \u2014 evaluates keyword density, meta tags, readability, internal linking, heading structure, and provides actionable optimization recommendations",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "overall_score": "number",
+      "keyword_density": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "meta_tags": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "readability": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "heading_structure": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "internal_linking": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "content_length": {
+        "score": "number",
+        "details": "string",
+        "recommendation": "string"
+      },
+      "recommendations": [
+        {
+          "priority": "string",
+          "action": "string",
+          "impact": "string"
+        }
+      ]
+    }
+  },
+  "example_response": {
+    "result": {
+      "overall_score": 0,
+      "keyword_density": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "meta_tags": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "readability": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "heading_structure": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "internal_linking": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "content_length": {
+        "score": 0,
+        "details": "sample string",
+        "recommendation": "sample string"
+      },
+      "recommendations": [
+        {
+          "priority": "sample string",
+          "action": "sample string",
+          "impact": "sample string"
+        }
+      ]
+    }
+  }
+}

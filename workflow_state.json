@@ -1,0 +1,51 @@
+{
+  "agents": {
+    "content_coordinator": {
+      "agent_id": "6995c2366f5432d05193e4b5",
+      "name": "Content Coordinator",
+      "type": "manager",
+      "provider": "OpenAI",
+      "model": "gpt-4.1",
+      "managed_agents": ["6995c21069deafab6d5ab654", "6995c21062eb68d8f676b53d"],
+      "response_schema_file": "response_schemas/content_coordinator_response.json"
+    },
+    "research_agent": {
+      "agent_id": "6995c21069deafab6d5ab654",
+      "name": "Research Agent",
+      "type": "sub-agent",
+      "parent": "6995c2366f5432d05193e4b5",
+      "provider": "Perplexity",
+      "model": "sonar-pro",
+      "response_schema_file": "response_schemas/research_agent_response.json"
+    },
+    "content_writer_agent": {
+      "agent_id": "6995c21062eb68d8f676b53d",
+      "name": "Content Writer Agent",
+      "type": "sub-agent",
+      "parent": "6995c2366f5432d05193e4b5",
+      "provider": "Anthropic",
+      "model": "claude-sonnet-4-5",
+      "response_schema_file": "response_schemas/content_writer_agent_response.json"
+    },
+    "seo_analyzer_agent": {
+      "agent_id": "6995c236d207934008243f70",
+      "name": "SEO Analyzer Agent",
+      "type": "independent",
+      "provider": "Perplexity",
+      "model": "sonar-pro",
+      "response_schema_file": "response_schemas/seo_analyzer_agent_response.json"
+    },
+    "graphics_generator_agent": {
+      "agent_id": "6995c236fda9810fec2ba39f",
+      "name": "Graphics Generator Agent",
+      "type": "independent",
+      "provider": "Google",
+      "model": "gemini-2.5-pro",
+      "image_output_config": {"model": "gemini/gemini-3-pro-image-preview"},
+      "response_schema_file": "response_schemas/graphics_generator_agent_response.json"
+    }
+  },
+  "rag_ids": {},
+  "schedule_ids": {},
+  "workflow_file": "workflow.json"
+}

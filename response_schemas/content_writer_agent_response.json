@@ -1,0 +1,28 @@
+{
+  "agent_name": "Content Writer Agent",
+  "agent_id": "6995c21062eb68d8f676b53d",
+  "description": "Drafts high-quality, SEO-structured articles incorporating target keywords, proper heading hierarchy, meta descriptions, and engaging copy based on research findings",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "title": "string",
+      "meta_description": "string",
+      "content": "string",
+      "headings": ["string"],
+      "keywords_integrated": ["string"],
+      "word_count": "number"
+    }
+  },
+  "example_response": {
+    "result": {
+      "title": "sample string",
+      "meta_description": "sample string",
+      "content": "sample string",
+      "headings": ["sample string"],
+      "keywords_integrated": ["sample string"],
+      "word_count": 0
+    }
+  }
+}

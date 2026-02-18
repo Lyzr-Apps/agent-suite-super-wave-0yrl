@@ -1,0 +1,21 @@
+{
+  "nodes": [
+    {"id": "input_node", "type": "Input", "label": "User Input", "nodeCategory": "input"},
+    {"id": "content_coordinator", "type": "Agent", "label": "Content Coordinator (Manager)", "nodeCategory": "agent"},
+    {"id": "research_agent", "type": "Agent", "label": "Research Agent (Sub-Agent)", "nodeCategory": "agent"},
+    {"id": "content_writer_agent", "type": "Agent", "label": "Content Writer Agent (Sub-Agent)", "nodeCategory": "agent"},
+    {"id": "seo_analyzer_agent", "type": "Agent", "label": "SEO Analyzer Agent", "nodeCategory": "agent"},
+    {"id": "graphics_generator_agent", "type": "Agent", "label": "Graphics Generator Agent", "nodeCategory": "agent"},
+    {"id": "output_node", "type": "Output", "label": "Output", "nodeCategory": "end"}
+  ],
+  "edges": [
+    {"source": "input_node", "target": "content_coordinator"},
+    {"source": "content_coordinator", "target": "research_agent"},
+    {"source": "content_coordinator", "target": "content_writer_agent"},
+    {"source": "input_node", "target": "seo_analyzer_agent"},
+    {"source": "input_node", "target": "graphics_generator_agent"},
+    {"source": "content_coordinator", "target": "output_node"},
+    {"source": "seo_analyzer_agent", "target": "output_node"},
+    {"source": "graphics_generator_agent", "target": "output_node"}
+  ]
+}

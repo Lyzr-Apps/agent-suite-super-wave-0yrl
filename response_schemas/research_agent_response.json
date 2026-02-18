@@ -1,0 +1,28 @@
+{
+  "agent_name": "Research Agent",
+  "agent_id": "6995c21069deafab6d5ab654",
+  "description": "Searches the web for trending topics, competitor content, keyword data, and supporting facts related to the given content brief",
+  "agent_type": "json",
+  "accessor": "result",
+  "auto_generated": true,
+  "response_schema": {
+    "result": {
+      "topic_summary": "string",
+      "key_findings": ["string"],
+      "competitor_insights": ["string"],
+      "keyword_opportunities": ["string"],
+      "statistics": ["string"],
+      "recommended_angle": "string"
+    }
+  },
+  "example_response": {
+    "result": {
+      "topic_summary": "sample string",
+      "key_findings": ["sample string"],
+      "competitor_insights": ["sample string"],
+      "keyword_opportunities": ["sample string"],
+      "statistics": ["sample string"],
+      "recommended_angle": "sample string"
+    }
+  }
+}
