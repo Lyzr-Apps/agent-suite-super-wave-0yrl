@@ -182,9 +182,39 @@ export async function POST(request: NextRequest) {
 
       try {
         const envelope = JSON.parse(rawText)
-        if (envelope && typeof envelope === 'object' && 'response' in envelope) {
-          moduleOutputs = envelope.module_outputs
-          agentResponseRaw = envelope.response
+        if (envelope && typeof envelope === 'object') {
+          // Extract module_outputs from all possible locations in the response
+          // 1. Top-level module_outputs (most common for image agents)
+          if (envelope.module_outputs) {
+            moduleOutputs = envelope.module_outputs
+          }
+          // 2. Inside response.module_outputs
+          if (!moduleOutputs && envelope.response?.module_outputs) {
+            moduleOutputs = envelope.response.module_outputs
+          }
+          // 3. Inside data.module_outputs
+          if (!moduleOutputs && envelope.data?.module_outputs) {
+            moduleOutputs = envelope.data.module_outputs
+          }
+          // 4. Inside response.data.module_outputs
+          if (!moduleOutputs && envelope.response?.data?.module_outputs) {
+            moduleOutputs = envelope.response.data.module_outputs
+          }
+
+          // Normalize artifact_files: ensure each item has file_url
+          if (moduleOutputs?.artifact_files && Array.isArray(moduleOutputs.artifact_files)) {
+            moduleOutputs.artifact_files = moduleOutputs.artifact_files.map((f: any) => ({
+              ...f,
+              file_url: f.file_url || f.url || f.fileUrl || f.image_url || f.src || '',
+              name: f.name || f.file_name || f.fileName || 'generated-image',
+              format_type: f.format_type || f.type || f.mime_type || 'image/png',
+            }))
+          }
+
+          // Extract the response content for further parsing
+          if ('response' in envelope) {
+            agentResponseRaw = envelope.response
+          }
         }
       } catch {
         // Not standard JSON envelope, fall through — parseLLMJson will handle it
@@ -205,7 +235,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         response: normalized,
-        module_outputs: moduleOutputs,
+        module_outputs: moduleOutputs || undefined,
         agent_id,
         user_id: finalUserId,
         session_id: finalSessionId,

@@ -985,8 +985,50 @@ function GraphicsStudioScreen({
         dimensions: data.dimensions || dimensions,
         style_notes: data.style_notes || '',
       })
-      const images = apiResult.module_outputs?.artifact_files || []
-      setGeneratedImages(Array.isArray(images) ? images : [])
+
+      // Extract images from multiple possible locations
+      let images: ArtifactFile[] = []
+
+      // 1. Primary: module_outputs at top level (set by API route)
+      if (apiResult.module_outputs?.artifact_files) {
+        const files = apiResult.module_outputs.artifact_files
+        images = (Array.isArray(files) ? files : []).map((f: any) => ({
+          file_url: f.file_url || f.url || f.fileUrl || f.image_url || f.src || ''
+        })).filter((f: ArtifactFile) => f.file_url)
+      }
+
+      // 2. Fallback: check inside response.result for image URLs
+      if (images.length === 0 && data.image_url) {
+        images = [{ file_url: data.image_url }]
+      }
+      if (images.length === 0 && data.url) {
+        images = [{ file_url: data.url }]
+      }
+      if (images.length === 0 && data.image) {
+        images = [{ file_url: data.image }]
+      }
+      if (images.length === 0 && Array.isArray(data.images)) {
+        images = data.images.map((img: any) => ({
+          file_url: typeof img === 'string' ? img : (img?.file_url || img?.url || img?.image_url || img?.src || '')
+        })).filter((f: ArtifactFile) => f.file_url)
+      }
+
+      // 3. Fallback: parse raw_response for module_outputs if not extracted server-side
+      if (images.length === 0 && apiResult.raw_response) {
+        try {
+          const raw = typeof apiResult.raw_response === 'string' ? JSON.parse(apiResult.raw_response) : apiResult.raw_response
+          const mo = raw?.module_outputs || raw?.response?.module_outputs || raw?.data?.module_outputs
+          if (mo?.artifact_files && Array.isArray(mo.artifact_files)) {
+            images = mo.artifact_files.map((f: any) => ({
+              file_url: f.file_url || f.url || f.fileUrl || f.image_url || f.src || ''
+            })).filter((f: ArtifactFile) => f.file_url)
+          }
+        } catch {
+          // raw_response wasn't parseable, skip
+        }
+      }
+
+      setGeneratedImages(images)
       onStatUpdate('graphics')
       onActivity({
         id: Date.now().toString(),
@@ -1100,8 +1142,24 @@ function GraphicsStudioScreen({
                   <Card key={i} className="backdrop-blur-[16px] bg-white/75 border border-white/[0.18] shadow-md overflow-hidden">
                     <CardContent className="p-0">
                       {img?.file_url && (
-                        <div className="relative">
-                          <img src={img.file_url} alt={graphicsData?.image_description || 'Generated image'} className="w-full h-auto object-cover" />
+                        <div className="relative bg-muted/30 min-h-[200px]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={img.file_url}
+                            alt={graphicsData?.image_description || 'Generated image'}
+                            className="w-full h-auto object-contain max-h-[600px]"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement
+                              target.style.display = 'none'
+                              const parent = target.parentElement
+                              if (parent) {
+                                const fallback = document.createElement('div')
+                                fallback.className = 'flex flex-col items-center justify-center p-8 text-center min-h-[200px]'
+                                fallback.innerHTML = '<p class="text-sm text-muted-foreground mb-2">Image could not be displayed</p><a href="' + img.file_url + '" target="_blank" rel="noopener noreferrer" class="text-xs text-primary underline">Open image in new tab</a>'
+                                parent.appendChild(fallback)
+                              }
+                            }}
+                          />
                         </div>
                       )}
                       <div className="p-4 space-y-3">
@@ -1116,11 +1174,18 @@ function GraphicsStudioScreen({
                           <p className="text-xs text-muted-foreground">{graphicsData.style_notes}</p>
                         )}
                         {img?.file_url && (
-                          <a href={img.file_url} download target="_blank" rel="noopener noreferrer">
-                            <Button variant="outline" size="sm" className="w-full mt-2">
-                              <FiDownload className="mr-2 h-4 w-4" />Download Image
-                            </Button>
-                          </a>
+                          <div className="flex gap-2">
+                            <a href={img.file_url} download target="_blank" rel="noopener noreferrer" className="flex-1">
+                              <Button variant="outline" size="sm" className="w-full">
+                                <FiDownload className="mr-2 h-4 w-4" />Download
+                              </Button>
+                            </a>
+                            <a href={img.file_url} target="_blank" rel="noopener noreferrer" className="flex-1">
+                              <Button variant="outline" size="sm" className="w-full">
+                                <FiEye className="mr-2 h-4 w-4" />View Full
+                              </Button>
+                            </a>
+                          </div>
                         )}
                       </div>
                     </CardContent>
@@ -1136,7 +1201,10 @@ function GraphicsStudioScreen({
           {!loading && graphicsData && generatedImages.length === 0 && !error && (
             <Card className="backdrop-blur-[16px] bg-white/75 border border-white/[0.18] shadow-md">
               <CardHeader>
-                <CardTitle className="text-sm">Generated Details</CardTitle>
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <FiAlertCircle className="h-4 w-4 text-amber-500" />
+                  Image Generation Complete
+                </CardTitle>
               </CardHeader>
               <CardContent className="space-y-3">
                 {graphicsData.image_description && (
@@ -1155,7 +1223,12 @@ function GraphicsStudioScreen({
                     <p className="text-sm text-foreground/80">{graphicsData.style_notes}</p>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground italic">No image files were returned by the agent.</p>
+                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200">
+                  <p className="text-xs text-amber-700">The agent responded successfully but no image files were found in the response. The image may still be processing. Try generating again.</p>
+                </div>
+                <Button variant="outline" onClick={handleGenerate} disabled={loading || !graphicsPrompt.trim()} className="w-full">
+                  <FiRefreshCw className="mr-2 h-4 w-4" />Try Again
+                </Button>
               </CardContent>
             </Card>
           )}
